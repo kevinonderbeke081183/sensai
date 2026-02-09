@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
+import { Analytics } from '@vercel/analytics/react'
 import App from './App.jsx'
 import InventoryApp from './InventoryApp.jsx'
 import LandingPage from './LandingPage.jsx'
@@ -44,5 +45,6 @@ function Root() {
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Root />
+    <Analytics />
   </React.StrictMode>,
 )
