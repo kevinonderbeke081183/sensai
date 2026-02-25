@@ -803,6 +803,8 @@ export default function LandingPage({ onEnterApp }) {
             <a href="#problem">Problem</a>
             <a href="#solution">Solution</a>
             <a href="#system">How It Works</a>
+            <button onClick={() => onEnterApp('signals')}>Trends Demo</button>
+            <button onClick={() => onEnterApp('inventory')}>Inventory Demo</button>
             <button className="sensai-nav-cta" onClick={() => { document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth' }); }}>Join Waitlist</button>
           </div>
         </nav>
@@ -827,7 +829,11 @@ export default function LandingPage({ onEnterApp }) {
             </button>
             <button className="sensai-btn-secondary" onClick={() => onEnterApp('signals')}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><polygon points="6,3 13,8 6,13" fill="currentColor"/></svg>
-              See Demo
+              Trends Demo
+            </button>
+            <button className="sensai-btn-secondary" onClick={() => onEnterApp('inventory')}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.3" fill="none"/><path d="M5 7h6M5 9.5h4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
+              Inventory Demo
             </button>
           </div>
           <div className="sensai-hero-stats sensai-reveal sensai-reveal-delay-3">
