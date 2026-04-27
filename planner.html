@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SensAI · Inventory Planner</title>
+<meta name="description" content="SensAI Inventory Planner — a working demo of the demand-sensing planner for supply-chain teams."/>
+<meta name="theme-color" content="#f1e9da"/>
+<link rel="canonical" href="https://sensai.vercel.app/planner.html"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="SensAI · Inventory Planner"/>
+<meta property="og:description" content="A working demo of the SensAI demand-sensing planner."/>
+<meta property="og:url" content="https://sensai.vercel.app/planner.html"/>
+<meta property="og:image" content="https://sensai.vercel.app/og-image.svg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0d;
+    --panel: #0e1014;
+    --panel-2: #14161a;
+    --ink: #ececec;
+    --ink-2: #c8c9cc;
+    --muted: #8a8c92;
+    --muted-2: #5b5d63;
+    --rule: rgba(255,255,255,0.08);
+    --rule-soft: rgba(255,255,255,0.04);
+    --accent: oklch(0.72 0.08 155);
+    --accent-soft: oklch(0.72 0.08 155 / 0.12);
+    --danger: oklch(0.70 0.14 30);
+    --warn: oklch(0.80 0.10 75);
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans:  "Inter Tight", system-ui, -apple-system, sans-serif;
+    --mono:  "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  body { font-size: 13px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; border-bottom: 1px solid var(--rule); background: #07080a;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  }
+  .topbar .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-transform: none; letter-spacing: -.01em; font-family: var(--serif); font-size: 22px; }
+  .topbar .brand .mark { width: 22px; height: 22px; border-radius: 4px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-family: var(--mono); font-size: 11px; }
+  .topbar .crumbs { display: flex; gap: 10px; align-items: center; }
+  .topbar .crumbs a { color: var(--muted); text-decoration: none; }
+  .topbar .crumbs a:hover { color: var(--ink); }
+  .topbar .right { display: flex; gap: 18px; align-items: center; }
+  .topbar .right .pill { border: 1px solid var(--rule); padding: 4px 10px; border-radius: 999px; color: var(--ink-2); }
+
+  /* Filter row */
+  .filters { display: flex; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--rule); background: #0c0d10; flex-wrap: wrap; align-items: center; }
+  .chip { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 6px 12px; border: 1px solid var(--rule); border-radius: 6px; background: transparent; cursor: pointer; }
+  .chip.on { color: var(--ink); background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.15); }
+  .chip .x { color: var(--muted-2); margin-left: 6px; }
+  .filters .sep { width: 1px; height: 18px; background: var(--rule); margin: 0 6px; }
+  .filters .search { flex: 1; max-width: 320px; background: transparent; border: 1px solid var(--rule); border-radius: 6px; padding: 6px 12px; font: 500 12px/1 var(--mono); color: var(--ink); letter-spacing: .04em; outline: none; }
+  .filters .search::placeholder { color: var(--muted-2); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+
+  /* KPI strip */
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 1px solid var(--rule); }
+  .kpi { padding: 18px 22px; border-right: 1px solid var(--rule); }
+  .kpi:last-child { border-right: 0; }
+  .kpi .k { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .kpi .v { font-family: var(--serif); font-size: 26px; margin-top: 6px; font-weight: 400; }
+  .kpi .d { font-family: var(--mono); font-size: 11px; letter-spacing: .02em; margin-left: 8px; }
+  .kpi .d.up    { color: var(--accent); }
+  .kpi .d.down  { color: var(--danger); }
+  .kpi .d.warn  { color: var(--warn); }
+
+  /* Layout */
+  .workspace { display: grid; grid-template-columns: 1fr 380px; min-height: calc(100vh - 140px); }
+  .main { border-right: 1px solid var(--rule); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 2px; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+  .tabs button { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 6px 12px; border: 1px solid transparent; background: transparent; border-radius: 6px; cursor: pointer; }
+  .tabs button.on { color: var(--ink); background: rgba(255,255,255,0.05); border-color: var(--rule); }
+
+  /* Table */
+  .table { font-size: 12.5px; }
+  .thead, .row {
+    display: grid;
+    grid-template-columns: 28px 1.6fr 1fr 62px 62px 68px 56px 110px 72px 64px;
+    align-items: center;
+  }
+  .thead { padding: 10px 18px; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .row { padding: 11px 18px; border-bottom: 1px solid var(--rule-soft); cursor: pointer; transition: background .12s; }
+  .row:hover { background: rgba(255,255,255,0.025); }
+  .row.sel { background: rgba(255,255,255,0.05); }
+  .row .ckbox { width: 14px; height: 14px; border: 1px solid var(--muted-2); border-radius: 3px; }
+  .sku-cell .n { color: var(--ink); font-size: 13px; }
+  .sku-cell .c { font-family: var(--mono); font-size: 10.5px; color: var(--muted-2); letter-spacing: .04em; margin-top: 2px; }
+  .num { font-family: var(--mono); font-size: 12px; text-align: right; }
+  .signal { font-size: 12px; color: var(--ink-2); }
+  .signal.none { color: var(--muted-2); }
+  .risk-chip { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; padding: 2px 8px; border-radius: 4px; display: inline-block; }
+  .risk-CRIT { background: oklch(0.70 0.14 30 / 0.15); color: var(--danger); border: 1px solid oklch(0.70 0.14 30 / 0.4); }
+  .risk-HIGH { background: oklch(0.70 0.14 30 / 0.10); color: oklch(0.74 0.10 30); }
+  .risk-MED  { background: oklch(0.80 0.10 75 / 0.12); color: var(--warn); }
+  .risk-LOW  { background: rgba(255,255,255,0.05); color: var(--muted); }
+
+  /* Right panel */
+  .aside { padding: 22px 22px; }
+  .aside .tag { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .aside h2 { font-family: var(--serif); font-weight: 400; margin: 0 0 4px; font-size: 28px; letter-spacing: -.01em; line-height: 1.1; }
+  .aside .code { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .05em; margin-bottom: 18px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  .stat { padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; background: #0a0b0d; }
+  .stat .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .stat .v { font-family: var(--serif); font-size: 24px; font-weight: 400; margin-top: 4px; }
+  .block { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; background: #0a0b0d; }
+  .block h4 { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 10px; font-weight: 500; }
+  .block p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+
+  .action { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .action .lab { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: oklch(0.85 0.06 155); margin-bottom: 4px; }
+  .action .t { font-family: var(--serif); font-size: 22px; line-height: 1.12; margin: 0 0 8px; }
+  .action p { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+  .action .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .action .btns button { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 7px 12px; border-radius: 6px; cursor: pointer; border: 1px solid var(--accent); }
+  .action .btns .go { background: var(--accent); color: #0a0b0d; border-color: var(--accent); }
+  .action .btns .no { background: transparent; color: var(--ink-2); border-color: var(--rule); }
+
+  /* sparkline containers */
+  .spark { display: block; }
+  .ticks { display: flex; justify-content: space-between; margin-top: 6px; font-family: var(--mono); font-size: 9.5px; color: var(--muted-2); letter-spacing: .05em; }
+
+  /* pareto panel (lower area) */
+  .pareto-wrap { padding: 18px 22px 28px; border-top: 1px solid var(--rule); }
+  .pareto-wrap h3 { font-family: var(--serif); font-size: 22px; font-weight: 400; margin: 0 0 4px; }
+  .pareto-wrap .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+
+  /* Back link */
+  .back { color: var(--muted); text-decoration: none; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 4px 10px; border-radius: 4px; }
+  .back:hover { color: var(--ink); background: rgba(255,255,255,0.05); }
+
+  @media (max-width: 1200px) {
+    .workspace { grid-template-columns: 1fr; }
+    .aside { border-top: 1px solid var(--rule); }
+    .thead, .row { grid-template-columns: 28px 1.4fr 1fr 56px 56px 56px 100px 64px 56px; }
+    .thead > :nth-child(6), .row > :nth-child(6) { display: none; }
+    .kpis { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="crumbs">
+    <a href="index.html" class="back">← Landing</a>
+    <div class="brand"><span class="mark">S</span> SensAI</div>
+    <span style="color: var(--muted-2)">/</span>
+    <span>Inventory Planner</span>
+  </div>
+  <div class="right">
+    <span class="pill">Week 16 · 2026</span>
+    <span class="pill">AMS-01 · DUS-02 · BRU-03</span>
+    <span id="clock">—</span>
+  </div>
+</div>
+
+<div class="filters">
+  <span style="font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">Filter</span>
+  <button class="chip on">All DCs</button>
+  <button class="chip">RTD</button>
+  <button class="chip">Pre-workout</button>
+  <button class="chip">Bars</button>
+  <button class="chip">Hydration</button>
+  <button class="chip">Wellness</button>
+  <div class="sep"></div>
+  <button class="chip on">Signal &gt; 60</button>
+  <button class="chip">DoS &lt; 10</button>
+  <button class="chip">Exp &lt; 60d</button>
+  <div class="sep"></div>
+  <input class="search" placeholder="Search SKU or name (type /)"/>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="k">Skus at risk</div><div class="v">5<span class="d down">+2 w/w</span></div></div>
+  <div class="kpi"><div class="k">At-risk inv. value</div><div class="v">€169k<span class="d down">+€21k</span></div></div>
+  <div class="kpi"><div class="k">Signal coverage</div><div class="v">75%<span class="d up">9/12</span></div></div>
+  <div class="kpi"><div class="k">Forecast MAPE (4w)</div><div class="v">14.2%<span class="d up">−1.8</span></div></div>
+  <div class="kpi"><div class="k">Cover, weighted</div><div class="v">19.7d<span class="d warn">target 21–28</span></div></div>
+  <div class="kpi"><div class="k">Proposed actions</div><div class="v">3<span class="d up">ready</span></div></div>
+</div>
+
+<div class="workspace">
+  <div class="main">
+    <div class="tabs">
+      <button class="on">At-risk SKUs (5)</button>
+      <button>Signal-driven (9)</button>
+      <button>All SKUs (12)</button>
+      <button>Phase-outs</button>
+      <button>New launches</button>
+    </div>
+    <div class="table">
+      <div class="thead">
+        <span></span>
+        <span>SKU</span>
+        <span>Demand signal (W16)</span>
+        <span style="text-align:right">DoS</span>
+        <span style="text-align:right">7d Δ</span>
+        <span style="text-align:right">Exp.</span>
+        <span style="text-align:right">MAPE</span>
+        <span style="text-align:right">Sell-through · 8w</span>
+        <span style="text-align:right">Value</span>
+        <span style="text-align:right">Risk</span>
+      </div>
+      <div id="tbody"></div>
+    </div>
+
+    <div class="pareto-wrap">
+      <h3>Pareto · inventory exposure, weighted by severity</h3>
+      <p class="sub">Three SKUs drive 62% of this week's exposure. Focus marketing cycles there first.</p>
+      <svg id="pareto" width="100%" viewBox="0 0 800 230" style="display:block;"></svg>
+    </div>
+  </div>
+
+  <aside class="aside" id="aside"></aside>
+</div>
+
+<script>
+const SKUS = [
+  { sku: 'ICE-PRO-120',  name: 'Protein Ice · Vanilla 120ml',   cat: 'RTD',   dc: 'AMS-01', doh: 12600, dos: 5.1,  sell7: +38, sell28: +22, mape: 28, shelf: 34, risk: 'CRIT', value: 44100, trend: 'up',   signal: 'IG · #proteinicecream · @fitalie', conf: 87 },
+  { sku: 'PWR-RASP-400', name: 'Pre-Workout Raspberry 400g',    cat: 'PW',    dc: 'DUS-02', doh: 5200,  dos: 6.2,  sell7: +21, sell28: +13, mape: 22, shelf: 190,risk: 'HIGH', value: 40300, trend: 'up',   signal: 'Creator · @fitalie (180k)', conf: 77 },
+  { sku: 'RTD-CHOC-250', name: 'RTD Protein · Choc 250ml',      cat: 'RTD',   dc: 'AMS-01', doh: 21900, dos: 8.4,  sell7: -12, sell28: -6,  mape: 18, shelf: 42, risk: 'HIGH', value: 54750, trend: 'down', signal: 'Hyrox W17 · +180%', conf: 92 },
+  { sku: 'BAR-PRO-60',   name: 'Protein Bar · Peanut 60g',      cat: 'BARS',  dc: 'AMS-01', doh: 41200, dos: 31.8, sell7: -18, sell28: -11, mape: 14, shelf: 68, risk: 'HIGH', value: 29240, trend: 'down', signal: '—', conf: 0 },
+  { sku: 'RTD-VAN-250',  name: 'RTD Protein · Van 250ml',       cat: 'RTD',   dc: 'AMS-01', doh: 17400, dos: 11.2, sell7: -4,  sell28: +2,  mape: 12, shelf: 51, risk: 'MED',  value: 43500, trend: 'flat', signal: 'RTD trend · Google +31%', conf: 81 },
+  { sku: 'BAR-PRO-60C',  name: 'Protein Bar · Choc 60g',        cat: 'BARS',  dc: 'AMS-01', doh: 29800, dos: 24.1, sell7: -9,  sell28: -4,  mape: 11, shelf: 71, risk: 'MED',  value: 21156, trend: 'flat', signal: '—', conf: 0 },
+  { sku: 'HYD-LMN-500',  name: 'Hydration · Lemon 500ml',       cat: 'HYD',   dc: 'DUS-02', doh: 18700, dos: 9.6,  sell7: +11, sell28: +6,  mape: 13, shelf: 95, risk: 'MED',  value: 18700, trend: 'up',   signal: 'Heatwave · NL/BE · W17', conf: 74 },
+  { sku: 'BCAA-TRP-250', name: 'BCAA Tropical 250g',            cat: 'AMIN',  dc: 'BRU-03', doh: 4200,  dos: 41.8, sell7: -3,  sell28: -7,  mape: 19, shelf: 240,risk: 'MED',  value: 16800, trend: 'down', signal: '—', conf: 0 },
+  { sku: 'PWR-EXP-400',  name: 'Pre-Workout Explosive 400g',    cat: 'PW',    dc: 'AMS-01', doh: 3800,  dos: 18.5, sell7: +14, sell28: +9,  mape: 9,  shelf: 210,risk: 'LOW',  value: 29400, trend: 'up',   signal: 'TikTok · #preworkout', conf: 61 },
+  { sku: 'GEL-ENE-40',   name: 'Energy Gel · Citrus 40g',       cat: 'GEL',   dc: 'DUS-02', doh: 8100,  dos: 14.0, sell7: +7,  sell28: +3,  mape: 16, shelf: 145,risk: 'LOW',  value: 12150, trend: 'up',   signal: 'Rotterdam Marathon', conf: 69 },
+  { sku: 'CRE-MONO-300', name: 'Creatine Mono 300g',            cat: 'CRE',   dc: 'BRU-03', doh: 6800,  dos: 32.5, sell7: +2,  sell28: +5,  mape: 7,  shelf: 380,risk: 'LOW',  value: 20400, trend: 'up',   signal: 'Creatine DE · Google +18%', conf: 58 },
+  { sku: 'OMG-ULT-120',  name: 'Omega-3 Ultra 120ct',           cat: 'WELL',  dc: 'AMS-01', doh: 2900,  dos: 52.0, sell7: -1,  sell28: +1,  mape: 6,  shelf: 520,risk: 'LOW',  value: 14500, trend: 'flat', signal: '—', conf: 0 },
+];
+const seeds = [
+  [100,112,128,148,172,198,231,260], // ICE up
+  [100,104,108,114,122,130,137,142], // PWR-R up
+  [100,103,98,94,90,86,82,78],       // RTD-C down
+  [100,95,90,85,80,78,74,69],        // BAR down
+  [100,100,99,100,101,99,98,101],    // VAN flat
+  [100,98,94,93,91,88,87,85],        // BAR-C
+  [100,108,114,122,131,142,156,170], // HYD up
+  [100,96,94,95,93,91,92,88],        // BCAA
+  [100,103,101,104,107,111,109,114], // PWR-E
+  [100,105,107,113,118,124,128,134], // GEL
+  [100,102,104,103,106,108,110,113], // CRE
+  [100,99,100,101,99,100,101,99],    // OMG flat
+];
+const sellSpark = (i) => seeds[i % seeds.length];
+
+const atRiskSkus = SKUS.filter(s => ['CRIT','HIGH','MED'].includes(s.risk));
+
+function spark(data, w, h, color) {
+  const mn = Math.min(...data), mx = Math.max(...data);
+  const span = mx - mn || 1;
+  const pts = data.map((v,i) => {
+    const x = 1 + (i/(data.length-1))*(w-2);
+    const y = h - 1 - ((v-mn)/span)*(h-2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  return `<svg class="spark" width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+
+function renderRows() {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  atRiskSkus.forEach((s) => {
+    const i = SKUS.indexOf(s);
+    const color = s.trend === 'up' ? 'var(--accent)' : s.trend === 'down' ? 'var(--danger)' : 'var(--muted)';
+    const row = document.createElement('div');
+    row.className = 'row' + (s.sku === selected ? ' sel' : '');
+    row.dataset.sku = s.sku;
+    row.innerHTML = `
+      <div><div class="ckbox"></div></div>
+      <div class="sku-cell">
+        <div class="n">${s.name}</div>
+        <div class="c">${s.sku} · ${s.dc} · ${s.cat}</div>
+      </div>
+      <div class="signal ${s.signal==='—'?'none':''}">${s.signal}</div>
+      <div class="num" style="color:${s.dos < 10 ? 'var(--danger)' : s.dos > 30 ? 'var(--warn)' : 'var(--ink)'}">${s.dos.toFixed(1)}</div>
+      <div class="num" style="color:${s.sell7>=0?'var(--accent)':'var(--danger)'}">${s.sell7>0?'+':''}${s.sell7}%</div>
+      <div class="num" style="color:${s.shelf<60?'var(--danger)':'var(--ink-2)'}">${s.shelf}d</div>
+      <div class="num">${s.mape}%</div>
+      <div style="text-align:right">${spark(sellSpark(i), 100, 22, color)}</div>
+      <div class="num">€${(s.value/1000).toFixed(1)}k</div>
+      <div style="text-align:right"><span class="risk-chip risk-${s.risk}">${s.risk}</span></div>
+    `;
+    row.addEventListener('click', () => { selected = s.sku; renderRows(); renderAside(); });
+    tbody.appendChild(row);
+  });
+}
+
+function renderAside() {
+  const s = SKUS.find(x => x.sku === selected) || SKUS[0];
+  const i = SKUS.indexOf(s);
+  const data = sellSpark(i);
+  const aside = document.getElementById('aside');
+  const showAction = s.signal !== '—';
+  aside.innerHTML = `
+    <div class="tag">FOCUS SKU</div>
+    <h2>${s.name}</h2>
+    <div class="code">${s.sku} · ${s.dc} · ${s.cat} · Shelf ${s.shelf}d · MAPE ${s.mape}%</div>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="k">On-hand</div><div class="v">${s.doh.toLocaleString()}</div></div>
+      <div class="stat"><div class="k">Days of supply</div><div class="v">${s.dos.toFixed(1)}</div></div>
+      <div class="stat"><div class="k">Inv. value</div><div class="v">€${(s.value/1000).toFixed(1)}k</div></div>
+      <div class="stat"><div class="k">Sell-through 28d</div><div class="v" style="color:${s.sell28>=0?'var(--accent)':'var(--danger)'}">${s.sell28>0?'+':''}${s.sell28}%</div></div>
+    </div>
+
+    <div class="block">
+      <h4>Sell-through · 8 weeks</h4>
+      ${spark(data, 330, 60, s.trend==='up'?'var(--accent)':s.trend==='down'?'var(--danger)':'var(--muted)')}
+      <div class="ticks"><span>W09</span><span>W10</span><span>W11</span><span>W12</span><span>W13</span><span>W14</span><span>W15</span><span>W16</span></div>
+    </div>
+
+    <div class="block">
+      <h4>Signal detail</h4>
+      <p style="margin-bottom: 10px">${s.signal === '—' ? 'No public demand signal detected this cycle. Action options are limited to pricing / channel moves.' : '<strong style="color:var(--ink)">' + s.signal + '</strong>'}</p>
+      ${s.conf ? '<p style="font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .04em;">Confidence · ' + s.conf + ' / 100 · Source: public API feed</p>' : ''}
+    </div>
+
+    ${showAction ? `
+    <div class="action">
+      <div class="lab">PROPOSED ACTION · W17</div>
+      <div class="t">Creator burst · 2 mid-tier · NL / BE / FR</div>
+      <p>Modeled lift clears <strong style="color:var(--ink)">${s.risk==='CRIT'?'82%':'58%'}</strong> of at-risk cover before shelf-life window closes. Marketing short list drafted and waiting your sign-off. Est. budget €3.2k. Attribution via unique codes, 7-day window.</p>
+      <div class="btns">
+        <button class="go">Approve · route to marketing</button>
+        <button class="no">Snooze 1w</button>
+      </div>
+    </div>` : ''}
+
+    <div class="block">
+      <h4>Why this SKU · model notes</h4>
+      <p>Days of supply (${s.dos.toFixed(1)}d) is ${s.dos < 10 ? 'below' : s.dos > 30 ? 'above' : 'within'} policy band for ${s.cat}. 7-day velocity ${s.sell7>=0?'+':''}${s.sell7}% vs. 28-day baseline. Shelf-life remaining ${s.shelf}d against ${s.cat==='RTD'?'90d':s.cat==='BARS'?'180d':'365d'} nominal.</p>
+    </div>
+  `;
+}
+
+let selected = 'ICE-PRO-120';
+renderRows();
+renderAside();
+
+// Pareto
+(function(){
+  const risks = { CRIT: 1.0, HIGH: 0.6, MED: 0.3, LOW: 0.05 };
+  const items = SKUS.map(s => ({ sku: s.sku, riskValue: s.value * risks[s.risk] }))
+    .sort((a,b) => b.riskValue - a.riskValue);
+  const total = items.reduce((a,b) => a + b.riskValue, 0) || 1;
+  const max = items[0].riskValue;
+  const w = 800, h = 180, pad = 40;
+  const barW = (w - pad*2) / items.length * 0.7;
+  const gap = (w - pad*2) / items.length * 0.3;
+  const step = (w - pad*2) / items.length;
+  let svg = '';
+  // gridlines
+  for (const f of [0, .25, .5, .75, 1]) {
+    svg += `<line x1="${pad}" x2="${w-pad}" y1="${h - f*h + 10}" y2="${h - f*h + 10}" stroke="rgba(255,255,255,0.06)"/>`;
+    svg += `<text x="6" y="${h - f*h + 14}" font-size="9" font-family="JetBrains Mono" fill="#6c6e74">${Math.round(f*100)}%</text>`;
+  }
+  let cum = 0;
+  let prevX = null, prevY = null;
+  items.forEach((it, i) => {
+    const x = pad + i*step + gap/2;
+    const bh = (it.riskValue / max) * (h - 20);
+    cum += it.riskValue / total;
+    const cx = x + barW/2;
+    const cy = h - (cum * (h - 20)) + 10;
+    const barOpacity = i < 3 ? 0.9 : 0.4;
+    svg += `<rect x="${x}" y="${h-bh+10}" width="${barW}" height="${bh}" fill="#ececec" fill-opacity="${barOpacity}"/>`;
+    const label = it.sku.split('-').slice(0,2).join('-');
+    svg += `<text x="${cx}" y="${h + 24}" font-size="9" font-family="JetBrains Mono" fill="#6c6e74" text-anchor="middle" transform="rotate(-35, ${cx}, ${h+24})">${label}</text>`;
+    if (prevX !== null) {
+      svg += `<line x1="${prevX}" y1="${prevY}" x2="${cx}" y2="${cy}" stroke="var(--accent)" stroke-width="1.5"/>`;
+    }
+    svg += `<circle cx="${cx}" cy="${cy}" r="2.8" fill="var(--accent)"/>`;
+    prevX = cx; prevY = cy;
+  });
+  // 80% marker
+  svg += `<line x1="${pad}" x2="${w-pad}" y1="${h - 0.8*h + 10}" y2="${h - 0.8*h + 10}" stroke="var(--accent)" stroke-dasharray="3,3" stroke-opacity=".5"/>`;
+  svg += `<text x="${w-pad-40}" y="${h - 0.8*h + 6}" font-size="9" font-family="JetBrains Mono" fill="var(--accent)" opacity=".8">80% THRESHOLD</text>`;
+  document.getElementById('pareto').innerHTML = svg;
+})();
+
+// clock
+const c = document.getElementById('clock');
+function tick() { c.textContent = new Date().toISOString().slice(0,16).replace('T',' ') + ' UTC'; }
+tick(); setInterval(tick, 30000);
+</script>
+
+</body>
+</html>

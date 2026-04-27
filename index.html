@@ -1,96 +1,919 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SensAI - Demand Orchestration Platform</title>
-    <meta name="description" content="Turn expiring inventory into profitable sales. The first platform that connects supply chain data with influencer marketing to orchestrate demand in real-time." />
-    <meta property="og:title" content="SensAI - Demand Orchestration Platform" />
-    <meta property="og:description" content="63x ROI on inventory liquidation. No more write-offs. No more brand-damaging discounts." />
-    <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      body {
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        background: #0a0a0f;
-        color: #fff;
-        min-height: 100vh;
-      }
-      ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #1a1a24;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #333;
-        border-radius: 4px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #444;
-      }
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SensAI — A field report from the edge of demand</title>
+<meta name="description" content="SensAI is a demand-sensing field report and pilot for supply-chain teams. Read the case, see the method, apply for one of three pilot seats."/>
+<meta name="author" content="SensAI"/>
+<meta name="theme-color" content="#f1e9da"/>
+<link rel="canonical" href="https://sensai.vercel.app/"/>
 
-      /* Animations for Signal Intelligence Dashboard */
-      @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.7; }
-      }
-      @keyframes blink {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.3; }
-      }
-      @keyframes spin {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(360deg); }
-      }
-      @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
-      }
-      @keyframes slideIn {
-        from {
-          opacity: 0;
-          transform: translateY(10px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      @keyframes slideUp {
-        from {
-          opacity: 0;
-          transform: translateY(20px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      @keyframes shimmer {
-        0% { background-position: -200% 0; }
-        100% { background-position: 200% 0; }
-      }
-    </style>
-  </head>
-  <body>
-    <!-- Hidden form for Netlify Forms detection (required for JS form submissions) -->
-    <form name="sensai-waitlist" netlify netlify-honeypot="bot-field" hidden>
-      <input type="text" name="bot-field" />
-      <input type="email" name="email" />
-      <input type="text" name="company" />
-    </form>
+<!-- Open Graph -->
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="SensAI"/>
+<meta property="og:title" content="SensAI — A field report from the edge of demand"/>
+<meta property="og:description" content="A demand-sensing field report and pilot for supply-chain teams. Read the case, see the method, apply for one of three pilot seats."/>
+<meta property="og:url" content="https://sensai.vercel.app/"/>
+<meta property="og:image" content="https://sensai.vercel.app/og-image.svg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
 
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="SensAI — A field report from the edge of demand"/>
+<meta name="twitter:description" content="A demand-sensing field report and pilot for supply-chain teams."/>
+<meta name="twitter:image" content="https://sensai.vercel.app/og-image.svg"/>
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f1e9da;
+    --paper-2: #eae0cc;
+    --ink: #14110b;
+    --ink-2: #35302a;
+    --muted: #776e5e;
+    --muted-2: #a89f8e;
+    --rule: rgba(20,17,11,0.18);
+    --rule-soft: rgba(20,17,11,0.08);
+    --accent: #c04a1a;          /* burnt sienna */
+    --accent-2: #8c3410;
+    --signal: #c04a1a;
+    --grid: rgba(20,17,11,0.08);
+
+    --display: "Space Grotesk", "Helvetica Neue", system-ui, sans-serif;
+    --sans: "Space Grotesk", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  [data-theme="dark"] {
+    --paper: #0b0a08;
+    --paper-2: #131210;
+    --ink: #f1e9da;
+    --ink-2: #d7cfbf;
+    --muted: #938a78;
+    --muted-2: #5c5447;
+    --rule: rgba(241,233,218,0.18);
+    --rule-soft: rgba(241,233,218,0.08);
+    --grid: rgba(241,233,218,0.08);
+    --accent: #e06533;
+  }
+  [data-accent="clay"]    { --accent:#c04a1a; --accent-2:#8c3410; }
+  [data-accent="moss"]    { --accent:#5a6b2e; --accent-2:#3d4a1c; }
+  [data-accent="cobalt"]  { --accent:#1d3fa8; --accent-2:#12277a; }
+  [data-accent="ink"]     { --accent:#14110b; --accent-2:#000; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  body {
+    font-size: 15px; line-height: 1.5;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: calc(100%/12) 100%, 100% 48px;
+    background-position: 0 0, 0 0;
+  }
+  ::selection { background: var(--accent); color: var(--paper); }
+
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+
+  /* ====== Scaffolding ====== */
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 40px; position: relative; }
+  .gridline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule-soft); pointer-events: none; }
+
+  /* ====== Top meta bar ====== */
+  .meta-top {
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted);
+    background: var(--paper);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(8px);
+    background: color-mix(in oklab, var(--paper) 92%, transparent);
+  }
+  .meta-top .inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px 40px; gap: 20px; }
+  .meta-top .l { display: flex; gap: 24px; }
+  .meta-top .c { color: var(--ink); letter-spacing: .02em; text-transform: none; font-family: var(--display); font-weight: 500; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+  .meta-top .c .mark { width: 18px; height: 18px; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: var(--mono); font-size: 10px; letter-spacing: 0; }
+  .meta-top .r { display: flex; gap: 24px; justify-content: flex-end; }
+  .meta-top a:hover { color: var(--ink); }
+
+  /* ====== Ticker ====== */
+  .ticker {
+    overflow: hidden; white-space: nowrap;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+    font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--ink-2);
+    padding: 8px 0;
+  }
+  .ticker .track { display: inline-block; animation: scroll 60s linear infinite; padding-right: 50px; }
+  .ticker .item { margin: 0 28px; }
+  .ticker .up { color: var(--accent); }
+  .ticker .down { color: #a04022; }
+  .ticker .dot { display: inline-block; width: 6px; height: 6px; background: var(--accent); border-radius: 0; vertical-align: middle; margin-right: 6px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+  /* ====== Chapter marker ====== */
+  .chap {
+    display: grid; grid-template-columns: 140px 1fr; gap: 24px;
+    border-top: 1px solid var(--ink);
+    padding-top: 28px; margin-top: 40px;
+  }
+  .chap .n { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+  .chap .t { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .chap .n .big { display: block; font-family: var(--display); font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: -.02em; color: var(--ink); margin-top: 12px; }
+
+  /* ====== HERO ====== */
+  .hero {
+    min-height: 92vh; position: relative;
+    display: grid; grid-template-rows: 1fr auto;
+    padding: 0 0 0;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: var(--paper);
+  }
+  .hero-bg svg { width: 100%; height: 100%; display: block; }
+
+  .hero-content { position: relative; z-index: 2; padding: 60px 40px 40px; display: flex; flex-direction: column; justify-content: space-between; }
+  .hero-top { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: start; }
+  .hero-top .flag { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+  .hero-top .flag .dot { display: inline-block; width: 8px; height: 8px; background: var(--accent); margin-right: 8px; vertical-align: middle; animation: pulse 1.4s ease-in-out infinite; }
+  .hero-top .issue { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--muted); text-align: right; }
+
+  .hero-center { padding: 40px 0; }
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(56px, 10vw, 168px);
+    line-height: .9;
+    letter-spacing: -.04em;
+    margin: 0;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .hero h1 .hl { display: inline-block; position: relative; }
+  .hero h1 .hl::after { content: ""; position: absolute; left: 0; right: 0; bottom: .08em; height: .14em; background: var(--accent); z-index: -1; }
+  .hero h1 em { font-style: italic; font-family: var(--display); font-weight: 300; color: var(--muted); }
+
+  .hero-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; padding-top: 32px; border-top: 1px solid var(--rule); }
+  .hero-bottom .col .lab { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .hero-bottom .col p { margin: 0; font-size: 15px; color: var(--ink-2); max-width: 36ch; }
+  .hero-bottom .cta { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--ink); padding: 10px 16px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: var(--ink); color: var(--paper); transition: all .2s; }
+  .hero-bottom .cta:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); transform: translateX(4px); }
+  .hero-bottom .cta .arrow { transition: transform .2s; }
+  .hero-bottom .cta:hover .arrow { transform: translateX(4px); }
+
+  /* ====== Shared section helpers ====== */
+  section { position: relative; }
+  .section-pad { padding: 80px 40px; }
+
+  .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  .biggie {
+    font-family: var(--display);
+    font-weight: 300;
+    font-size: clamp(44px, 6vw, 88px);
+    line-height: .95;
+    letter-spacing: -.025em;
+    margin: 14px 0 0;
+    text-wrap: balance;
+  }
+  .biggie em { font-style: italic; font-weight: 300; }
+  .biggie strong { font-weight: 500; }
+
+  /* ====== CHAPTER 01 · MANIFESTO ====== */
+  .manifesto { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .manifesto .inner { display: grid; grid-template-columns: 160px 1fr; gap: 40px; padding: 80px 40px; }
+  .manifesto .label { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .manifesto .body {
+    font-family: var(--display); font-weight: 300;
+    font-size: clamp(28px, 3.6vw, 52px);
+    line-height: 1.12;
+    letter-spacing: -.015em;
+  }
+  .manifesto .body .mark { background: var(--accent); color: var(--paper); padding: 0 .2em; }
+  .manifesto .body p { margin: 0 0 .6em; text-wrap: balance; }
+  .manifesto .sig { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 48px; }
+
+  /* ====== CHAPTER 02 · TWO WORLDS ====== */
+  .two-worlds { background: var(--paper-2); border-bottom: 1px solid var(--ink); }
+  .tw-grid { display: grid; grid-template-columns: 1fr 80px 1fr; gap: 0; align-items: stretch; margin-top: 60px; border: 1px solid var(--ink); background: var(--paper); }
+  .world { padding: 40px; position: relative; }
+  .world + .world { border-left: 1px solid var(--ink); }
+  .world .role { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .world h3 { font-family: var(--display); font-size: 32px; line-height: 1; font-weight: 400; letter-spacing: -.01em; margin: 10px 0 20px; }
+  .world .attr { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; font-family: var(--mono); font-size: 11.5px; padding: 10px 0; border-top: 1px solid var(--rule-soft); }
+  .world .attr:last-of-type { border-bottom: 1px solid var(--rule-soft); margin-bottom: 20px; }
+  .world .attr .k { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; }
+  .world .attr .v { color: var(--ink); font-weight: 500; }
+  .world .opinion { margin-top: 20px; font-size: 14px; color: var(--ink-2); font-style: italic; max-width: 40ch; border-left: 2px solid var(--accent); padding-left: 14px; }
+  .tw-mid { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); padding: 20px 0; }
+
+  /* ====== CHAPTER 03 · METHOD (Signal radar) ====== */
+  .method { background: var(--ink); color: var(--paper); }
+  [data-theme="dark"] .method { background: var(--paper); color: var(--ink); }
+  .method .kicker { color: var(--muted-2); }
+  .method .chap { border-top-color: var(--paper); }
+  .method .chap .n, .method .chap .n .big { color: var(--paper); }
+  [data-theme="dark"] .method .chap { border-top-color: var(--ink); }
+  [data-theme="dark"] .method .chap .n, [data-theme="dark"] .method .chap .n .big { color: var(--ink); }
+  .method .biggie { color: var(--paper); }
+  [data-theme="dark"] .method .biggie { color: var(--ink); }
+
+  .method-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 60px; margin-top: 60px; align-items: start; }
+  .radar-wrap { position: relative; aspect-ratio: 1; border: 1px solid rgba(241,233,218,.3); }
+  [data-theme="dark"] .radar-wrap { border-color: var(--rule); }
+
+  .source-list { font-family: var(--mono); font-size: 12px; }
+  .source-list .row { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(241,233,218,.2); align-items: center; transition: padding .2s; cursor: pointer; }
+  [data-theme="dark"] .source-list .row { border-bottom-color: var(--rule-soft); }
+  .source-list .row:hover { padding-left: 12px; }
+  .source-list .row .i { color: var(--accent); font-size: 11px; }
+  .source-list .row .n { color: var(--paper); font-size: 13px; letter-spacing: .01em; }
+  [data-theme="dark"] .source-list .row .n { color: var(--ink); }
+  .source-list .row .meta { color: #938a78; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; text-align: right; }
+
+  /* ====== CHAPTER 04 · EVIDENCE (dataviz as imagery) ====== */
+  .evidence { background: var(--paper); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .ev-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; margin-top: 40px; }
+  .ev-card { border: 1px solid var(--rule); background: var(--paper-2); padding: 20px; position: relative; overflow: hidden; transition: all .2s; }
+  .ev-card:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .ev-card .tag { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .ev-card .big-num { font-family: var(--display); font-size: 72px; line-height: 1; font-weight: 300; letter-spacing: -.03em; margin: 8px 0 4px; }
+  .ev-card .lab { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+  .ev-card .delta { font-family: var(--mono); font-size: 10.5px; color: var(--accent); margin-top: 6px; }
+  .ev-card .delta.down { color: #a04022; }
+  .span-4 { grid-column: span 4; }
+  .span-5 { grid-column: span 5; }
+  .span-6 { grid-column: span 6; }
+  .span-7 { grid-column: span 7; }
+  .span-8 { grid-column: span 8; }
+  .span-12 { grid-column: span 12; }
+
+  /* ====== CHAPTER 05 · PILOT CTA ====== */
+  .pilot {
+    background: var(--accent);
+    color: var(--paper);
+    border-top: 1px solid var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+  .pilot .kicker { color: rgba(241,233,218,.7); }
+  .pilot .chap { border-top-color: var(--paper); }
+  .pilot .chap .n, .pilot .chap .n .big { color: var(--paper); }
+  .pilot .biggie { color: var(--paper); }
+  .pilot .terms { margin-top: 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid rgba(241,233,218,.4); }
+  .pilot .term { padding: 24px; border-right: 1px solid rgba(241,233,218,.4); }
+  .pilot .term:last-child { border-right: 0; }
+  .pilot .term .k { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(241,233,218,.7); }
+  .pilot .term .v { font-family: var(--display); font-size: 32px; line-height: 1; font-weight: 400; letter-spacing: -.01em; margin-top: 8px; }
+  .pilot .term .sub { font-family: var(--mono); font-size: 11px; color: rgba(241,233,218,.8); margin-top: 8px; }
+
+  .pilot .cta-row { margin-top: 40px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .pilot .cta-primary { padding: 16px 24px; background: var(--paper); color: var(--ink); border: 1px solid var(--paper); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 12px; transition: all .2s; }
+  .pilot .cta-primary:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .pilot .cta-primary .arrow { transition: transform .2s; }
+  .pilot .cta-primary:hover .arrow { transform: translateX(4px); }
+  .pilot .deadline { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: rgba(241,233,218,.8); }
+
+  /* ====== Footer ====== */
+  footer { background: var(--paper); border-top: 1px solid var(--ink); padding: 40px; }
+  footer .inner { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .05em; }
+  footer .inner .brand { font-family: var(--display); font-size: 24px; color: var(--ink); letter-spacing: -.01em; font-weight: 500; }
+
+  /* ====== Tweaks panel ====== */
+  .tweaks-panel { position: fixed; bottom: 20px; right: 20px; background: var(--paper); border: 1px solid var(--ink); padding: 16px; z-index: 100; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; min-width: 220px; display: none; }
+  .tweaks-panel.on { display: block; }
+  .tweaks-panel h5 { margin: 0 0 12px; font-size: 10.5px; letter-spacing: .14em; color: var(--ink); font-weight: 500; }
+  .tweaks-panel .tw-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+  .tweaks-panel .tw-row .lbl { color: var(--muted); font-size: 10px; }
+  .tweaks-panel select { font: inherit; font-size: 10.5px; text-transform: none; letter-spacing: 0; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); padding: 2px 4px; }
+  .tweaks-panel input[type="range"] { width: 100px; }
+  .tweaks-panel .dots { display: flex; gap: 4px; }
+  .tweaks-panel .dots .d { width: 14px; height: 14px; border: 1px solid var(--ink); cursor: pointer; }
+  .tweaks-panel .dots .d.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* ====== Reveal / motion ====== */
+  .reveal { opacity: 0; transform: translateY(12px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.on { opacity: 1; transform: translateY(0); }
+
+  /* ====== Density modes ====== */
+  [data-density="low"] .ev-card .big-num { font-size: 56px; }
+  [data-density="low"] .hero h1 { font-size: clamp(48px, 8vw, 128px); }
+  [data-density="low"] .section-pad { padding: 120px 40px; }
+  [data-density="high"] .section-pad { padding: 48px 40px; }
+  [data-density="high"] .ev-card .big-num { font-size: 56px; }
+  [data-density="high"] .hero h1 { font-size: clamp(48px, 9vw, 148px); }
+
+  @media (max-width: 900px) {
+    body { background-size: calc(100%/6) 100%, 100% 40px; }
+    .wrap, .meta-top .inner, footer, .hero-content, .section-pad, .manifesto .inner { padding-left: 20px !important; padding-right: 20px !important; }
+    .hero-bottom { grid-template-columns: 1fr; }
+    .hero-top { grid-template-columns: 1fr; }
+    .method-grid { grid-template-columns: 1fr; }
+    .tw-grid { grid-template-columns: 1fr; }
+    .world + .world { border-left: 0; border-top: 1px solid var(--ink); }
+    .tw-mid { display: none; }
+    .pilot .terms { grid-template-columns: 1fr 1fr; }
+    .ev-grid > * { grid-column: span 12 !important; }
+    .chap { grid-template-columns: 80px 1fr; gap: 16px; }
+    .chap .n .big { font-size: 36px; }
+  }
+</style>
+</head>
+
+<body data-theme="light" data-accent="clay" data-density="mid">
+
+<!-- Tweaks defaults -->
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme": "light",
+  "accent": "clay",
+  "density": "mid"
+}/*EDITMODE-END*/;
+Object.entries(TWEAK_DEFAULTS).forEach(([k,v]) => document.body.dataset[k] = v);
+</script>
+
+<!-- Meta bar -->
+<div class="meta-top">
+  <div class="inner">
+    <div class="l">
+      <span>FILED · Q2 2026</span>
+      <span>VOL. 01 · ISSUE 04</span>
+    </div>
+    <div class="c"><span class="mark">S</span> SENSAI</div>
+    <div class="r">
+      <a href="planner.html">Planner ↗</a>
+      <a href="#method">Method</a>
+      <a href="#pilot">Pilot</a>
+    </div>
+  </div>
+</div>
+
+<!-- Ticker -->
+<div class="ticker" aria-hidden="true">
+  <div class="track">
+    <span class="item"><span class="dot"></span>PROTEIN ICE · NL · <span class="up">+38%</span> · 7D</span>
+    <span class="item">HYROX · DE · <span class="up">+180%</span> · W17 BOOKED</span>
+    <span class="item">CHOC RTD · DACH · <span class="down">−12%</span> · VELOCITY</span>
+    <span class="item">HYDRATION · LEMON · BNLX · <span class="up">+11%</span> · 7D</span>
+    <span class="item">@FITALIE · 180K · ENGAGED 14.2%</span>
+    <span class="item">CREATINE DE · <span class="up">+18%</span> · 28D</span>
+    <span class="item">ROTTERDAM MARATHON · W17 · ENERGY GEL +62%</span>
+    <span class="item">HEATWAVE · NL/BE · W17 · HYDRATION +48%</span>
+    <span class="item"><span class="dot"></span>PROTEIN ICE · NL · <span class="up">+38%</span> · 7D</span>
+    <span class="item">HYROX · DE · <span class="up">+180%</span> · W17 BOOKED</span>
+    <span class="item">CHOC RTD · DACH · <span class="down">−12%</span> · VELOCITY</span>
+    <span class="item">HYDRATION · LEMON · BNLX · <span class="up">+11%</span> · 7D</span>
+    <span class="item">@FITALIE · 180K · ENGAGED 14.2%</span>
+    <span class="item">CREATINE DE · <span class="up">+18%</span> · 28D</span>
+    <span class="item">ROTTERDAM MARATHON · W17 · ENERGY GEL +62%</span>
+    <span class="item">HEATWAVE · NL/BE · W17 · HYDRATION +48%</span>
+  </div>
+</div>
+
+<!-- ================ HERO ================ -->
+<section class="hero">
+  <div class="hero-bg">
+    <svg id="hero-viz" viewBox="0 0 1440 900" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="hero-content wrap">
+    <div class="hero-top">
+      <div class="flag"><span class="dot"></span>LIVE · 12 SIGNAL SOURCES · 3 DCs · W16</div>
+      <div class="issue">ISSUE 04 · A FIELD REPORT FROM<br/>THE EDGE OF DEMAND</div>
+    </div>
+
+    <div class="hero-center">
+      <h1>
+        Your ERP is<br/>
+        <em>three weeks late</em>.<br/>
+        <span class="hl">The internet</span><br/>already knows.
+      </h1>
+    </div>
+
+    <div class="hero-bottom">
+      <div class="col">
+        <div class="lab">THE PROBLEM</div>
+        <p>Demand forecasting runs on yesterday's shipments. By the time your planner sees the spike, the trend has already played out on TikTok, in weather data, in event registrations, and in Google Trends.</p>
+      </div>
+      <div class="col">
+        <div class="lab">THE POSITION</div>
+        <p>SensAI is the sensing layer between what the market is about to do and what your warehouse is about to ship. One signal plane. Two departments. Zero write-offs.</p>
+      </div>
+      <div class="col" style="display:flex; flex-direction:column; gap:16px; align-items:flex-start;">
+        <div class="lab">CONTINUE READING</div>
+        <a href="#manifesto" class="cta">THE CASE <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ CHAPTER 01 · MANIFESTO ================ -->
+<section class="manifesto" id="manifesto">
+  <div class="inner wrap reveal">
+    <div class="label">CHAPTER 01<br/>THE CASE</div>
+    <div>
+      <div class="body">
+        <p>Every demand-planning vendor on earth is selling you <em>better regression on the same stale data</em>.</p>
+        <p>They won't fix it. <span class="mark">Because the data isn't the problem. The lag is.</span></p>
+        <p>Demand moved to the internet a decade ago. Forecasting hasn't followed.</p>
+      </div>
+      <div class="sig">— THE EDITORS · SENSAI · APRIL 2026</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ CHAPTER 02 · TWO WORLDS ================ -->
+<section class="two-worlds section-pad">
+  <div class="wrap reveal">
+    <div class="chap">
+      <div class="n">02<span class="big">Two rooms. One product.</span></div>
+      <div class="t">THE METAPHOR</div>
+    </div>
+
+    <p style="max-width:60ch; margin-top:24px; color:var(--ink-2); font-size:17px;">
+      Supply chain and marketing argue about the same SKU in different rooms. One owns cover. One owns lift. Neither sees the other's signal. SensAI is the wall they talk through.
+    </p>
+
+    <div class="tw-grid">
+      <div class="world">
+        <div class="role">ROOM 01</div>
+        <h3>Supply Chain</h3>
+        <div class="attr"><span class="k">Measures</span><span class="v">DoS · MAPE · Cover</span></div>
+        <div class="attr"><span class="k">Lever</span><span class="v">Replenishment · Allocation</span></div>
+        <div class="attr"><span class="k">Calendar</span><span class="v">S&amp;OP · Weekly</span></div>
+        <div class="attr"><span class="k">Fear</span><span class="v">Write-off · Stockout</span></div>
+        <div class="opinion">"We see the problem two weeks after it's too late to fix it."</div>
+      </div>
+      <div class="tw-mid">↔ SIGNAL BUS ↔</div>
+      <div class="world">
+        <div class="role">ROOM 02</div>
+        <h3>Marketing</h3>
+        <div class="attr"><span class="k">Measures</span><span class="v">CPA · Reach · Lift</span></div>
+        <div class="attr"><span class="k">Lever</span><span class="v">Creator · Paid · Promo</span></div>
+        <div class="attr"><span class="k">Calendar</span><span class="v">Campaign · Monthly</span></div>
+        <div class="attr"><span class="k">Fear</span><span class="v">Fatigue · Wasted spend</span></div>
+        <div class="opinion">"We move budget where it trends. Not where it earns margin."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ CHAPTER 03 · METHOD / RADAR ================ -->
+<section class="method section-pad" id="method">
+  <div class="wrap reveal">
+    <div class="chap">
+      <div class="n">03<span class="big">What we listen to.</span></div>
+      <div class="t">THE METHOD · 12 SOURCES · PUBLIC APIs</div>
+    </div>
+
+    <p style="max-width:64ch; margin-top:24px; color:var(--muted-2); font-size:17px;">
+      No proprietary data. No magic. Just twelve signal channels your ERP will never ingest, fused into one weekly score per SKU per region.
+    </p>
+
+    <div class="method-grid">
+      <div class="radar-wrap">
+        <svg id="radar" viewBox="0 0 600 600" style="display:block; width:100%; height:100%;"></svg>
+      </div>
+      <div class="source-list">
+        <div class="row"><span class="i">[01]</span><span class="n">Google Trends</span><span class="meta">pytrends · 5min</span></div>
+        <div class="row"><span class="i">[02]</span><span class="n">Meta Graph API</span><span class="meta">IG + FB · hourly</span></div>
+        <div class="row"><span class="i">[03]</span><span class="n">TikTok Research API</span><span class="meta">tagged · daily</span></div>
+        <div class="row"><span class="i">[04]</span><span class="n">Eventbrite + Strava events</span><span class="meta">geo · weekly</span></div>
+        <div class="row"><span class="i">[05]</span><span class="n">DWD · KNMI Meteostat</span><span class="meta">regional · hourly</span></div>
+        <div class="row"><span class="i">[06]</span><span class="n">Amazon BSR · Bol.com</span><span class="meta">rank · 6h</span></div>
+        <div class="row"><span class="i">[07]</span><span class="n">Reddit r/fitness, r/hardstyle</span><span class="meta">mentions · daily</span></div>
+        <div class="row"><span class="i">[08]</span><span class="n">Shazam + Spotify charts</span><span class="meta">culture · daily</span></div>
+        <div class="row"><span class="i">[09]</span><span class="n">ERP sell-in / sell-out</span><span class="meta">client · daily</span></div>
+        <div class="row"><span class="i">[10]</span><span class="n">POS scan (Nielsen, Circana)</span><span class="meta">client · weekly</span></div>
+        <div class="row"><span class="i">[11]</span><span class="n">Creator roster · engagement</span><span class="meta">client · weekly</span></div>
+        <div class="row"><span class="i">[12]</span><span class="n">Ad spend · Meta / TT / YT</span><span class="meta">client · daily</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ CHAPTER 04 · EVIDENCE ================ -->
+<section class="evidence section-pad">
+  <div class="wrap reveal">
+    <div class="chap">
+      <div class="n">04<span class="big">What a week looks like.</span></div>
+      <div class="t">THE EVIDENCE · WEEK 16, 2026</div>
+    </div>
+    <p style="max-width:60ch; margin-top:24px; color:var(--ink-2); font-size:17px;">
+      Rendered from the running model on Friday, Week 16. Not a pitch deck. A screenshot of Monday morning's S&amp;OP agenda.</p>
+
+    <div class="ev-grid">
+      <div class="ev-card span-4">
+        <div class="tag">ESTIMATED EXPOSURE</div>
+        <div class="big-num">€169<span style="font-size:.4em; letter-spacing:0; color: var(--muted);">K</span></div>
+        <div class="lab">Inventory at risk across 5 SKUs</div>
+        <div class="delta down">↑ €21K VS. W15</div>
+      </div>
+      <div class="ev-card span-4">
+        <div class="tag">EARLY DETECTION</div>
+        <div class="big-num">14<span style="font-size:.4em; letter-spacing:0; color: var(--muted);"> DAYS</span></div>
+        <div class="lab">Median lead time vs. ERP sell-through alert</div>
+        <div class="delta">SIGNAL → SC DESK</div>
+      </div>
+      <div class="ev-card span-4">
+        <div class="tag">SIGNAL COVERAGE</div>
+        <div class="big-num">9<span style="font-size:.4em; letter-spacing:0; color: var(--muted);">/12</span></div>
+        <div class="lab">SKUs with actionable public signal this cycle</div>
+        <div class="delta">75% COVERAGE</div>
+      </div>
+
+      <div class="ev-card span-7">
+        <div class="tag">TOP SIGNAL · PROTEIN ICE · NL</div>
+        <svg id="chart-spark" viewBox="0 0 700 180" style="width:100%; height:180px; margin-top: 12px;"></svg>
+        <div class="lab" style="margin-top:10px;">Sell-through + Google Trends composite · W09–W16</div>
+      </div>
+      <div class="ev-card span-5">
+        <div class="tag">ACTION · ROUTED TO MARKETING</div>
+        <div style="font-family:var(--display); font-size:32px; line-height:1.1; font-weight:400; letter-spacing:-.01em; margin:12px 0;">Creator burst · 2 mid-tier · NL/BE/FR</div>
+        <div style="font-family:var(--mono); font-size:11.5px; color:var(--ink-2); line-height:1.6;">
+          BUDGET &nbsp; €3,200<br/>
+          CLEARS &nbsp;&nbsp; 82% OF EXPOSURE<br/>
+          WINDOW &nbsp; 10 DAYS PRE-EXPIRY<br/>
+          STATUS &nbsp;&nbsp; AWAITING SIGN-OFF
+        </div>
+      </div>
+
+      <div class="ev-card span-12" style="padding: 28px;">
+        <div class="tag">PARETO · 3 SKUs DRIVE 62% OF THIS WEEK'S EXPOSURE</div>
+        <svg id="chart-pareto" viewBox="0 0 1200 220" style="width:100%; height: 220px; margin-top: 12px;"></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ CHAPTER 05 · PILOT ================ -->
+<section class="pilot section-pad" id="pilot">
+  <div class="wrap reveal">
+    <div class="chap">
+      <div class="n">05<span class="big">Three seats. One quarter.</span></div>
+      <div class="t">THE PILOT · CLOSES JUNE 2026</div>
+    </div>
+
+    <p style="max-width:60ch; margin-top:24px; font-size:17px; color: rgba(241,233,218,.9);">
+      We're opening three pilot seats for mid-market CPG brands in Benelux and DACH. No software fee. Operator to operator. If it doesn't move inventory in twelve weeks, we walk.
+    </p>
+
+    <div class="terms">
+      <div class="term">
+        <div class="k">DURATION</div>
+        <div class="v">12 weeks</div>
+        <div class="sub">One S&amp;OP quarter</div>
+      </div>
+      <div class="term">
+        <div class="k">COST</div>
+        <div class="v">€0</div>
+        <div class="sub">No license, no setup</div>
+      </div>
+      <div class="term">
+        <div class="k">YOUR COMMIT</div>
+        <div class="v">1 line</div>
+        <div class="sub">Read-only sell-through</div>
+      </div>
+      <div class="term">
+        <div class="k">OUR COMMIT</div>
+        <div class="v">Move it</div>
+        <div class="sub">Or we walk</div>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <a href="mailto:pilot@sensai.tech" class="cta-primary">APPLY FOR A SEAT <span class="arrow">→</span></a>
+      <div class="deadline">· 2 OF 3 SEATS REMAINING · CLOSES 30 JUNE</div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="inner">
+    <div>
+      <div class="brand">SENSAI</div>
+      <div style="margin-top: 10px;">A FIELD REPORT FROM THE EDGE OF DEMAND<br/>AMSTERDAM · BERLIN · 2026</div>
+    </div>
+    <div style="text-align:right;">
+      <a href="planner.html" style="color: var(--ink);">PLANNER ↗</a><br/>
+      <span style="color: var(--muted-2); margin-top: 8px; display: inline-block;">© 2026 · PRE-PILOT · NO FABRICATED METRICS</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Tweaks panel -->
+<div class="tweaks-panel" id="tweaks-panel">
+  <h5>TWEAKS</h5>
+  <div class="tw-row">
+    <span class="lbl">Theme</span>
+    <select id="tw-theme">
+      <option value="light">Paper</option>
+      <option value="dark">Ink</option>
+    </select>
+  </div>
+  <div class="tw-row">
+    <span class="lbl">Accent</span>
+    <div class="dots" id="tw-accent">
+      <div class="d" data-v="clay"   style="background:#c04a1a"></div>
+      <div class="d" data-v="moss"   style="background:#5a6b2e"></div>
+      <div class="d" data-v="cobalt" style="background:#1d3fa8"></div>
+      <div class="d" data-v="ink"    style="background:#14110b"></div>
+    </div>
+  </div>
+  <div class="tw-row">
+    <span class="lbl">Density</span>
+    <select id="tw-density">
+      <option value="low">Cinematic</option>
+      <option value="mid">Report</option>
+      <option value="high">Dashboard</option>
+    </select>
+  </div>
+</div>
+
+<script>
+/* ================= MOTION: Reveal on scroll ================= */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ================= HERO VIZ — signal → action animated flow ================= */
+(function(){
+  const svg = document.getElementById('hero-viz');
+  if (!svg) return;
+  const W = 1440, H = 900;
+  const nodes = [];
+  // Left cluster: 12 signal sources
+  for (let i=0; i<12; i++) {
+    const y = 120 + (i*(H-240)/11);
+    nodes.push({ x: 100, y, kind: 'src', i });
+  }
+  // Middle: hub
+  const hub = { x: W/2, y: H/2, kind: 'hub' };
+  // Right cluster: 4 decisions
+  const decs = [];
+  for (let i=0; i<4; i++) {
+    const y = 180 + i * 180;
+    decs.push({ x: W - 100, y, kind: 'dec', i });
+  }
+
+  // Draw static layers first
+  let html = '';
+  // grid dots
+  for (let x = 60; x < W; x += 60) {
+    for (let y = 60; y < H; y += 60) {
+      html += `<circle cx="${x}" cy="${y}" r="1" fill="currentColor" opacity="0.06"/>`;
+    }
+  }
+  // connection lines sources → hub
+  nodes.forEach(n => {
+    html += `<path d="M${n.x} ${n.y} Q ${W*0.33} ${n.y} ${hub.x} ${hub.y}" stroke="currentColor" stroke-width="0.5" fill="none" opacity="0.15"/>`;
+  });
+  // hub → decisions
+  decs.forEach(d => {
+    html += `<path d="M${hub.x} ${hub.y} Q ${W*0.7} ${d.y} ${d.x} ${d.y}" stroke="currentColor" stroke-width="0.5" fill="none" opacity="0.15"/>`;
+  });
+
+  // source nodes
+  nodes.forEach(n => {
+    html += `<rect x="${n.x-5}" y="${n.y-5}" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1"/>`;
+    html += `<text x="${n.x-18}" y="${n.y+3}" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="currentColor" opacity="0.55">S${String(n.i+1).padStart(2,'0')}</text>`;
+  });
+  // hub
+  html += `<circle cx="${hub.x}" cy="${hub.y}" r="42" fill="none" stroke="currentColor" stroke-width="1.2"/>`;
+  html += `<circle cx="${hub.x}" cy="${hub.y}" r="8" fill="var(--accent)"/>`;
+  html += `<text x="${hub.x}" y="${hub.y+68}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="currentColor" letter-spacing="2">SENSAI · W16</text>`;
+  // decisions
+  const DL = ['CREATOR BURST','PROMO HOLD','REROUTE STOCK','MARKDOWN'];
+  decs.forEach((d,i) => {
+    html += `<rect x="${d.x-6}" y="${d.y-6}" width="12" height="12" fill="var(--accent)"/>`;
+    html += `<text x="${d.x+18}" y="${d.y-2}" font-family="JetBrains Mono" font-size="9" fill="currentColor" opacity="0.8" letter-spacing="1.5">ACTION ${String(i+1).padStart(2,'0')}</text>`;
+    html += `<text x="${d.x+18}" y="${d.y+10}" font-family="Space Grotesk" font-weight="500" font-size="11" fill="currentColor">${DL[i]}</text>`;
+  });
+
+  // pulse layers
+  html += `<g id="pulses"></g>`;
+
+  svg.innerHTML = html;
+
+  // animate travelling pulses src→hub and hub→dec
+  const pulsesG = svg.querySelector('#pulses');
+  function firePulse(from, to, color, dur) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('r','3');
+    c.setAttribute('fill', color);
+    pulsesG.appendChild(c);
+    const anim1 = document.createElementNS('http://www.w3.org/2000/svg','animate');
+    anim1.setAttribute('attributeName','cx');
+    anim1.setAttribute('from', from.x);
+    anim1.setAttribute('to', to.x);
+    anim1.setAttribute('dur', dur+'s');
+    anim1.setAttribute('fill','freeze');
+    const anim2 = document.createElementNS('http://www.w3.org/2000/svg','animate');
+    anim2.setAttribute('attributeName','cy');
+    anim2.setAttribute('from', from.y);
+    anim2.setAttribute('to', to.y);
+    anim2.setAttribute('dur', dur+'s');
+    anim2.setAttribute('fill','freeze');
+    c.appendChild(anim1); c.appendChild(anim2);
+    anim1.beginElement(); anim2.beginElement();
+    setTimeout(() => c.remove(), dur*1000 + 50);
+  }
+  function loop() {
+    const n = nodes[Math.floor(Math.random()*nodes.length)];
+    firePulse(n, hub, 'var(--accent)', 1.6);
+    setTimeout(() => {
+      const d = decs[Math.floor(Math.random()*decs.length)];
+      firePulse(hub, d, 'var(--ink)', 1.2);
+    }, 1400);
+  }
+  setInterval(loop, 650);
+  for (let i=0;i<3;i++) setTimeout(loop, i*250);
+})();
+
+/* ================= RADAR ================= */
+(function(){
+  const svg = document.getElementById('radar');
+  if (!svg) return;
+  const cx = 300, cy = 300;
+  const rings = [60, 120, 180, 240];
+  const sources = 12;
+  let html = '';
+  // rings
+  rings.forEach(r => html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.2"/>`);
+  // spokes + labels
+  for (let i = 0; i < sources; i++) {
+    const a = (i/sources) * Math.PI * 2 - Math.PI/2;
+    const x1 = cx, y1 = cy;
+    const x2 = cx + Math.cos(a) * 260, y2 = cy + Math.sin(a) * 260;
+    html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="0.4" opacity="0.15"/>`;
+    const lx = cx + Math.cos(a) * 280, ly = cy + Math.sin(a) * 280;
+    html += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="1" fill="currentColor" opacity="0.55">S${String(i+1).padStart(2,'0')}</text>`;
+  }
+  // signal blob — poly
+  const vals = [0.9, 0.45, 0.7, 0.3, 0.55, 0.8, 0.4, 0.65, 0.85, 0.5, 0.6, 0.35];
+  const pts = vals.map((v, i) => {
+    const a = (i/sources) * Math.PI * 2 - Math.PI/2;
+    const r = v * 240;
+    return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`;
+  }).join(' ');
+  html += `<polygon points="${pts}" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.2"/>`;
+  vals.forEach((v, i) => {
+    const a = (i/sources) * Math.PI * 2 - Math.PI/2;
+    const r = v * 240;
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    html += `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--accent)"/>`;
+  });
+  // sweep line (animated)
+  html += `<g id="sweep"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 250}" stroke="var(--accent)" stroke-width="1.2" opacity="0.8"/><circle cx="${cx}" cy="${cy - 250}" r="3" fill="var(--accent)"/></g>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/>`;
+  // label
+  html += `<text x="${cx}" y="${cy - 268}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" letter-spacing="2" fill="currentColor" opacity="0.65">LIVE · W16</text>`;
+  svg.innerHTML = html;
+
+  // sweep anim
+  const sweep = svg.querySelector('#sweep');
+  let angle = 0;
+  function tick() {
+    angle = (angle + 1.5) % 360;
+    sweep.setAttribute('transform', `rotate(${angle} ${cx} ${cy})`);
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+/* ================= SPARKLINE (composite) ================= */
+(function(){
+  const svg = document.getElementById('chart-spark');
+  if (!svg) return;
+  const W=700, H=180, pad=12;
+  // two series: sell-through (ink), google-trends composite (accent)
+  const s1 = [22,25,27,30,36,44,56,72];
+  const s2 = [18,20,26,34,48,68,92,128];
+  const xs = (i) => pad + (i/(s1.length-1)) * (W - pad*2);
+  const ymax = Math.max(...s2)*1.1;
+  const ys = (v) => H - pad - (v/ymax) * (H - pad*2);
+  let h = '';
+  // grid
+  for (let i=0;i<5;i++){ const y = pad + i * (H-pad*2)/4; h += `<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="currentColor" stroke-opacity="0.08" stroke-width="0.5"/>`; }
+  // labels
+  s1.forEach((_,i)=> h += `<text x="${xs(i)}" y="${H-2}" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="currentColor" opacity="0.5">W${String(9+i).padStart(2,'0')}</text>`);
+
+  const mkPath = (s) => s.map((v,i) => `${i===0?'M':'L'} ${xs(i)} ${ys(v)}`).join(' ');
+  h += `<path d="${mkPath(s1)}" stroke="currentColor" stroke-width="1.5" fill="none"/>`;
+  h += `<path d="${mkPath(s2)}" stroke="var(--accent)" stroke-width="2" fill="none"/>`;
+  // fill under accent
+  h += `<path d="${mkPath(s2)} L ${xs(s2.length-1)} ${H-pad} L ${xs(0)} ${H-pad} Z" fill="var(--accent)" fill-opacity="0.1"/>`;
+  // end dots
+  h += `<circle cx="${xs(s1.length-1)}" cy="${ys(s1[s1.length-1])}" r="3.5" fill="currentColor"/>`;
+  h += `<circle cx="${xs(s2.length-1)}" cy="${ys(s2[s2.length-1])}" r="4" fill="var(--accent)"/>`;
+  // legend
+  h += `<text x="${W-pad}" y="16" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="var(--accent)">■ SIGNAL COMPOSITE</text>`;
+  h += `<text x="${W-pad}" y="30" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="currentColor" opacity="0.7">■ SELL-THROUGH</text>`;
+
+  svg.innerHTML = h;
+})();
+
+/* ================= PARETO ================= */
+(function(){
+  const svg = document.getElementById('chart-pareto');
+  if (!svg) return;
+  const W=1200, H=220, pad=40;
+  const items = [
+    { sku: 'RTD-CHOC-250', v: 54750 },
+    { sku: 'ICE-PRO-120',  v: 44100 },
+    { sku: 'RTD-VAN-250',  v: 43500 },
+    { sku: 'PWR-RASP-400', v: 40300 },
+    { sku: 'PWR-EXP-400',  v: 29400 },
+    { sku: 'BAR-PRO-60',   v: 29240 },
+    { sku: 'BAR-PRO-60C',  v: 21156 },
+    { sku: 'CRE-MONO-300', v: 20400 },
+    { sku: 'HYD-LMN-500',  v: 18700 },
+    { sku: 'BCAA-TRP-250', v: 16800 },
+    { sku: 'OMG-ULT-120',  v: 14500 },
+    { sku: 'GEL-ENE-40',   v: 12150 },
+  ];
+  const total = items.reduce((a,b)=>a+b.v,0);
+  const max = items[0].v;
+  const step = (W - pad*2) / items.length;
+  const barW = step * 0.68;
+  let h = '';
+  // Axis
+  h += `<line x1="${pad}" y1="${H-30}" x2="${W-pad}" y2="${H-30}" stroke="currentColor" stroke-opacity="0.3"/>`;
+  // bars
+  let cum = 0;
+  let prev = null;
+  items.forEach((it, i) => {
+    const x = pad + i*step + (step-barW)/2;
+    const bh = (it.v/max) * (H-60);
+    const y = H - 30 - bh;
+    const fill = i < 3 ? 'var(--accent)' : 'currentColor';
+    const op = i < 3 ? 1 : 0.55;
+    h += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" fill="${fill}" fill-opacity="${op}"/>`;
+    h += `<text x="${x + barW/2}" y="${H-14}" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="currentColor" opacity="0.6">${it.sku.split('-').slice(0,2).join('-')}</text>`;
+    cum += it.v/total;
+    const cx = x + barW/2;
+    const cy = (1 - cum) * (H-60) + 20;
+    if (prev) {
+      h += `<line x1="${prev.x}" y1="${prev.y}" x2="${cx}" y2="${cy}" stroke="var(--accent)" stroke-width="1.5"/>`;
+    }
+    h += `<circle cx="${cx}" cy="${cy}" r="3" fill="var(--accent)"/>`;
+    prev = { x: cx, y: cy };
+  });
+  // 62% callout
+  const cy62 = (1 - 0.62) * (H-60) + 20;
+  h += `<line x1="${pad}" y1="${cy62}" x2="${W-pad}" y2="${cy62}" stroke="var(--accent)" stroke-dasharray="3 4" stroke-opacity="0.5"/>`;
+  h += `<text x="${W-pad-8}" y="${cy62 - 6}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="var(--accent)" letter-spacing="1">62% CUMULATIVE · 3 SKUs</text>`;
+  svg.innerHTML = h;
+})();
+
+/* ================= TWEAKS PANEL ================= */
+(function(){
+  const panel = document.getElementById('tweaks-panel');
+  const themeEl = document.getElementById('tw-theme');
+  const densityEl = document.getElementById('tw-density');
+  const accentEl = document.getElementById('tw-accent');
+
+  function applyFromBody() {
+    themeEl.value = document.body.dataset.theme;
+    densityEl.value = document.body.dataset.density;
+    accentEl.querySelectorAll('.d').forEach(d => {
+      d.classList.toggle('on', d.dataset.v === document.body.dataset.accent);
+    });
+  }
+
+  function commit(key, val) {
+    document.body.dataset[key] = val;
+    applyFromBody();
+    try { window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [key]: val } }, '*'); } catch(e){}
+  }
+
+  themeEl.addEventListener('change', e => commit('theme', e.target.value));
+  densityEl.addEventListener('change', e => commit('density', e.target.value));
+  accentEl.addEventListener('click', e => {
+    const d = e.target.closest('.d'); if (!d) return;
+    commit('accent', d.dataset.v);
+  });
+
+  // Host protocol
+  window.addEventListener('message', (ev) => {
+    if (!ev.data) return;
+    if (ev.data.type === '__activate_edit_mode') { panel.classList.add('on'); applyFromBody(); }
+    if (ev.data.type === '__deactivate_edit_mode') { panel.classList.remove('on'); }
+  });
+  try { window.parent.postMessage({ type: '__edit_mode_available' }, '*'); } catch(e){}
+
+  applyFromBody();
+})();
+</script>
+
+</body>
 </html>

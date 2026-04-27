@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <pattern id="grid" width="100" height="52.5" patternUnits="userSpaceOnUse">
+      <path d="M 100 0 L 0 0 0 52.5" fill="none" stroke="#14110b" stroke-opacity="0.08" stroke-width="1"></path>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#f1e9da"></rect>
+  <rect width="1200" height="630" fill="url(#grid)"></rect>
+
+  
+  <line x1="64" y1="80" x2="1136" y2="80" stroke="#14110b" stroke-opacity="0.18"></line>
+  <g font-family="ui-monospace, &#39;JetBrains Mono&#39;, monospace" font-size="14" fill="#776e5e" letter-spacing="2">
+    <text x="64" y="60">FIELD REPORT \u00B7 N\u00B0 01</text>
+    <text x="1136" y="60" text-anchor="end">PRE-PILOT \u00B7 2026</text>
+  </g>
+
+  
+  <rect x="64" y="120" width="36" height="36" fill="#14110b"></rect>
+  <text x="82" y="146" text-anchor="middle" font-family="ui-monospace, &#39;JetBrains Mono&#39;, monospace" font-size="20" font-weight="600" fill="#f1e9da">S</text>
+  <text x="116" y="147" font-family="&#39;Space Grotesk&#39;, system-ui, sans-serif" font-size="22" font-weight="500" fill="#14110b" letter-spacing="1">SENSAI</text>
+
+  
+  <text x="64" y="280" font-family="&#39;Space Grotesk&#39;, system-ui, sans-serif" font-size="86" font-weight="500" fill="#14110b" letter-spacing="-2">A field report from</text>
+  <text x="64" y="380" font-family="&#39;Space Grotesk&#39;, system-ui, sans-serif" font-size="86" font-weight="500" fill="#14110b" letter-spacing="-2">the edge of <tspan fill="#c04a1a" font-style="italic">demand.</tspan></text>
+
+  
+  <line x1="64" y1="540" x2="1136" y2="540" stroke="#14110b" stroke-opacity="0.18"></line>
+  <g font-family="ui-monospace, &#39;JetBrains Mono&#39;, monospace" font-size="16" fill="#35302a" letter-spacing="2">
+    <text x="64" y="580">DEMAND-SENSING \u00B7 SUPPLY CHAIN \u00B7 PILOT</text>
+    <text x="1136" y="580" text-anchor="end">SENSAI.VERCEL.APP</text>
+  </g>
+</svg>
